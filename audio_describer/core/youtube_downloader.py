@@ -87,6 +87,29 @@ if IS_FROZEN:
 # --- End Logic to find the yt-dlp executable ---
 
 
+# Browsers yt-dlp can read cookies from with --cookies-from-browser.
+YTDLP_COOKIE_BROWSERS = ("brave", "chrome", "chromium", "edge", "firefox", "opera", "safari", "vivaldi", "whale")
+
+
+def _get_cookies_args():
+    """
+    Returns the yt-dlp arguments that make it use the cookies of the browser
+    chosen in the "youtube_cookies_from_browser" setting, or an empty list
+    when the setting is off. yt-dlp reads the cookies from the user's own
+    browser profile at run time; the app itself never stores them.
+    """
+    try:
+        browser = config_model.get_setting("youtube_cookies_from_browser")
+    except Exception:
+        browser = None
+    if browser:
+        browser = str(browser).strip().lower()
+    if browser in YTDLP_COOKIE_BROWSERS:
+        app_logger.info("yt-dlp will use cookies from the '%s' browser profile." % browser) # Keep unwrapped
+        return ['--cookies-from-browser', browser]
+    return []
+
+
 # --- MODIFICATION: yt-dlp auto-update logic ---
 _YT_DLP_UPDATE_CHECK_PERFORMED = False
 
@@ -155,8 +178,9 @@ def get_video_info(video_url):
         '--no-warnings',
         '--extractor-args', 'youtube:player_client=default,mweb',
         '-j', # Output JSON
-        video_url
     ]
+    command.extend(_get_cookies_args())
+    command.append(video_url)
     # Keep this info unwrapped
     app_logger.info(f"Fetching video info for URL: {video_url} with command: {' '.join(command)}")
     process = None # Define process for potential access in except block
@@ -240,6 +264,7 @@ def download_video(video_url, output_dir=TEMP_DOWNLOAD_DIR, desired_resolution=N
         '--extractor-args', 'youtube:player_client=default,mweb',
         '-o', output_template,
     ]
+    command.extend(_get_cookies_args())
 
     if is_youtube_video:
         if desired_resolution is None:

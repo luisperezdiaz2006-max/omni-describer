@@ -34,6 +34,18 @@ class SettingsDialog(wx.Dialog):
             title = _("%s Settings") % (config.APP_NAME_FIXED_PREFIX + config.APP_NAME_TRANSLATABLE)
         
         self.YOUTUBE_QUALITY_CHOICES = [_("Best Available"), "1080p", "720p", "480p", "360p", "240p", "144p"]
+        self.YOUTUBE_COOKIES_BROWSER_CHOICES = [
+            ("", _("Off (no cookies)")),
+            ("brave", "Brave"),
+            ("chrome", "Google Chrome"),
+            ("chromium", "Chromium"),
+            ("edge", "Microsoft Edge"),
+            ("firefox", "Mozilla Firefox"),
+            ("opera", "Opera"),
+            ("safari", "Safari"),
+            ("vivaldi", "Vivaldi"),
+            ("whale", "Whale"),
+        ]
         self.VERBOSITY_CHOICES = [(config.VERBOSITY_SHORT, _("Short - Concise descriptions")), (config.VERBOSITY_STANDARD, _("Standard - Balanced detail (Default)")), (config.VERBOSITY_DETAILED, _("Detailed - Rich descriptions"))]
         
         self.LANGUAGE_CHOICES = [
@@ -95,6 +107,10 @@ class SettingsDialog(wx.Dialog):
         general_grid_sizer.Add(wx.StaticText(self.general_panel, label=_("YouTube Video Download Quality:")), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 5)
         self.yt_quality_choice = wx.Choice(self.general_panel, choices=self.YOUTUBE_QUALITY_CHOICES)
         general_grid_sizer.Add(self.yt_quality_choice, 1, wx.EXPAND | wx.ALL, 5)
+        general_grid_sizer.Add(wx.StaticText(self.general_panel, label=_("YouTube Cookies from Browser:")), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 5)
+        self.yt_cookies_display_choices = [bc[1] for bc in self.YOUTUBE_COOKIES_BROWSER_CHOICES]; self.yt_cookies_internal_values = [bc[0] for bc in self.YOUTUBE_COOKIES_BROWSER_CHOICES]
+        self.yt_cookies_choice = wx.Choice(self.general_panel, choices=self.yt_cookies_display_choices)
+        general_grid_sizer.Add(self.yt_cookies_choice, 1, wx.EXPAND | wx.ALL, 5)
         general_grid_sizer.Add(wx.StaticText(self.general_panel, label=_("Application Language (Requires Restart):")), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 5)
         self.app_lang_display_choices = [lc[1] for lc in self.LANGUAGE_CHOICES]; self.app_lang_internal_values = [lc[0] for lc in self.LANGUAGE_CHOICES]
         self.app_lang_choice = wx.Choice(self.general_panel, choices=self.app_lang_display_choices)
@@ -399,7 +415,13 @@ class SettingsDialog(wx.Dialog):
         self.current_settings = config_model.app_settings.copy()
         
         self.yt_quality_choice.SetStringSelection(self.current_settings.get("youtube_download_quality", "144p"))
-        
+
+        saved_cookies_browser = self.current_settings.get("youtube_cookies_from_browser", "")
+        try:
+            self.yt_cookies_choice.SetSelection(self.yt_cookies_internal_values.index(saved_cookies_browser))
+        except ValueError:
+            self.yt_cookies_choice.SetSelection(0)
+
         saved_lang = self.current_settings.get("application_language", "")
         try:
             self.app_lang_choice.SetSelection(self.app_lang_internal_values.index(saved_lang))
@@ -469,6 +491,7 @@ class SettingsDialog(wx.Dialog):
 
     def ApplySettings(self):
         self.current_settings["youtube_download_quality"] = self.yt_quality_choice.GetStringSelection()
+        self.current_settings["youtube_cookies_from_browser"] = self.yt_cookies_internal_values[self.yt_cookies_choice.GetSelection()]
         self.current_settings["application_language"] = self.app_lang_internal_values[self.app_lang_choice.GetSelection()]
         self.current_settings["logging_level"] = self.log_level_internal_values[self.log_level_choice.GetSelection()]
         self.current_settings["player_allow_speech_interruption"] = self.interrupt_speech_checkbox.IsChecked()

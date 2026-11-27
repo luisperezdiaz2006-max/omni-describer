@@ -44,6 +44,7 @@ DEFAULT_SETTINGS = {
     "openai_tts_model": "gpt-4o-mini-tts",
     "openai_tts_voice": "alloy",
     "youtube_download_quality": "360p",
+    "youtube_cookies_from_browser": "",
     "application_language": "",
     "logging_level": "INFO",
     "license_accepted": False,
