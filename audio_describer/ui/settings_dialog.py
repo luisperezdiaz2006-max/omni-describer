@@ -283,6 +283,7 @@ class SettingsDialog(wx.Dialog):
         self.Bind(wx.EVT_BUTTON, self.OnCancel, id=wx.ID_CANCEL)
         self.Bind(wx.EVT_CLOSE, self.OnCancel)
         self.yt_quality_choice.Bind(wx.EVT_CHOICE, self.OnSettingChanged)
+        self.yt_cookies_choice.Bind(wx.EVT_CHOICE, self.OnSettingChanged)
         self.app_lang_choice.Bind(wx.EVT_CHOICE, self.OnSettingChanged)
         self.log_level_choice.Bind(wx.EVT_CHOICE, self.OnSettingChanged)
         self.interrupt_speech_checkbox.Bind(wx.EVT_CHECKBOX, self.OnSettingChanged)
